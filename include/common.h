@@ -20,6 +20,14 @@ enum StatusCode {
     ERR_INVALID_INPUT = -5 // ورودی نامعتبر
 };
 
+// حالت‌های فیلتر ورودی کیبورد
+enum InputMode {
+    TEXT_NO_SPACE, // متن بدون فاصله (برای نام کاربری)
+    NUMERIC_ONLY,  // فقط اعداد صحیح
+    PASSWORD,      // رمز عبور (ستاره‌دار)
+    FLOAT_ONLY     // اعداد اعشاری (برای معدل و نمره)
+};
+
 // ساختارهای داده اصلی
 // استفاده از آرایه کاراکتری برای سهولت در خواندن/نوشتن فایل
 struct User {
@@ -83,6 +91,7 @@ StatusCode loginUser(int inputId, const char* inputPassword, ActiveSession& sess
 void createDefaultAdminIfMissing();                     // ساخت ادمین پیش‌فرض
 int getValidInt(const std::string& prompt);             // دریافت ورودی امن عددی
 float getValidFloat(const std::string& prompt);
+std::string getValidString(const std::string& prompt, InputMode mode, bool& isCancelled);
 
 // توابع رابط کاربری (آهو)
 void startApplication();                                // راه‌انداز اصلی برنامه
@@ -90,6 +99,10 @@ void showMainMenu(ActiveSession& session);
 void showAdminMenu(ActiveSession& session);
 void showProfessorMenu(ActiveSession& session);
 void showStudentMenu(ActiveSession& session);
+void clearScreen();                                     // پاکسازی صفحه کنسول
+void pauseScreen();                                     // توقف و انتظار برای فشردن کلید
+void printDivider(char symbol = '=', int length = 50);  // چاپ خط جداکننده
+void startApplication(); 
 
 bool processShortcut(const std::string& command, ActiveSession& session); // مفسر شورتکات‌ها
 void displayStatusMessage(StatusCode code);             // نمایش پیام وضعیت/خطا
