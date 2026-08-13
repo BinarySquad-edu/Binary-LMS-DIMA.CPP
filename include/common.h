@@ -5,7 +5,7 @@
 #include <string>
 
 //تنظیمات حافظه ایستا (مرتضی و ایلیا)
-#define MAX_USERS 100
+#define MAX_USERS 500
 #define MAX_COURSES 50
 #define MAX_CLASSES 50
 #define MAX_GRADES 500
