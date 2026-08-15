@@ -1,64 +1,21 @@
-#include "../include/common.h"
-#include <iostream>
-#include <string>
-#include <sstream>
-#include <cstring>
-#include <cctype>
-#include <limits>
-
-using namespace std;
-
-static void hashPassword(char* password) {
-    int hash = 0;
-    for (int i = 0; password[i] != '\0'; i++) {
-        hash += password[i];
-    }
-    sprintf(password, "%d", hash);
-}
-
-static bool validatePassword(const char* password) {
-    int len = strlen(password);
-    if (len < 6) {
-        cout << " Password must be at least 6 characters.\n";
-        return false;
-    }
-    bool hasDigit = false, hasLetter = false;
-    for (int i = 0; i < len; i++) {
-        if (isdigit(password[i])) hasDigit = true;
-        if (isalpha(password[i])) hasLetter = true;
-    }
-    if (!hasDigit || !hasLetter) {
-        cout << " Password must contain both letters and numbers.\n";
-        return false;
-    }
-    return true;
-}
-
-StatusCode loginUser(int inputId, const char* inputPassword, ActiveSession& session) {
-    User users[MAX_USERS];
-    int userCount = 0;
-
-    if (!loadAllUsers(users, userCount)) {
-        return ERR_NOT_FOUND;
-    }
-
-    for (int i = 0; i < userCount; i++) {
-        if (users[i].id == inputId) {
-            char hashedInput[50];
-            strcpy(hashedInput, inputPassword);
-            hashPassword(hashedInput);
-
-            if (strcmp(users[i].password, hashedInput) == 0) {
-                session.userId = users[i].id;
-                session.role = users[i].role;
-                session.isLoggedIn = true;
-                cout << " Welcome " << users[i].name << "!\n";
-                return SUCCESS;
-            } else {
+found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    attempts[attemptCount].userId = inputId;
+                    attempts[attemptCount].failCount = 1;
+                    attempts[attemptCount].lockUntil = 0;
+                    attemptCount++;
+                }
+                
+                printColored("❌ Wrong password!", RED);
                 return ERR_WRONG_PASS;
             }
         }
     }
+
+    printColored("❌ User not found!", RED);
     return ERR_NOT_FOUND;
 }
 
@@ -69,14 +26,22 @@ void createDefaultAdminIfMissing() {
     if (!loadAllUsers(users, userCount)) {
         User admin;
         admin.id = 1000;
-        strcpy(admin.password, "10");
-        strcpy(admin.name, "Admin");
+        strcpy(admin.password, "Admin@2026");
+        hashPasswordAdvanced(admin.password);
+        strcpy(admin.name, "System Admin");
         admin.role = 'A';
         admin.gpa = 0;
 
         User newUsers[1] = {admin};
         saveAllUsers(newUsers, 1);
-        cout << " Default admin created (ID: 1000, Pass: 1234)\n";
+        
+        printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
+        printColored("✅ Default admin created successfully!", GREEN);
+        printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
+        cout << "🆔 ID: " << admin.id << endl;
+        cout << "🔑 Password: Admin@2026" << endl;
+        cout << "👤 Name: " << admin.name << endl;
+        printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
         return;
     }
 
@@ -91,14 +56,17 @@ void createDefaultAdminIfMissing() {
     if (!adminExists) {
         User admin;
         admin.id = 1000;
-        strcpy(admin.password, "10");
-        strcpy(admin.name, "Admin");
+        strcpy(admin.password, "Admin@2026");
+        hashPasswordAdvanced(admin.password);
+        strcpy(admin.name, "System Admin");
         admin.role = 'A';
         admin.gpa = 0;
 
         users[userCount] = admin;
         saveAllUsers(users, userCount + 1);
-        cout << " Default admin added to list (ID: 1000, Pass: 1234)\n";
+        
+        printColored("✅ Default admin added to user list!", GREEN);
+        printColored("🆔 ID: 1000 | 🔑 Password: Admin@2026", YELLOW);
     }
 }
 
@@ -112,7 +80,7 @@ int getValidInt(const string& prompt) {
         if (ss >> value) {
             return value;
         } else {
-            cout << " Please enter only a number.\n";
+            printColored("❌ Please enter a valid number!", RED);
         }
     }
 }
@@ -127,7 +95,16 @@ float getValidFloat(const string& prompt) {
         if (ss >> value) {
             return value;
         } else {
-            cout << " Please enter a decimal number (e.g. 17.5).\n";
+            printColored("❌ Please enter a valid float number (e.g., 17.5)!", RED);
         }
+    }
+}
+
+void logoutUser(ActiveSession& session) {
+    if (session.isLoggedIn) {
+        printColored("👋 Goodbye! We look forward to your return.", GREEN);
+        session.isLoggedIn = false;
+        session.userId = -1;
+        session.role = 'X';
     }
 }
