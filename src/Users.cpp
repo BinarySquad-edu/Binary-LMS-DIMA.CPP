@@ -1,4 +1,4 @@
-#include "../../include/common.h"
+#include "../include/common.h"
 #include <fstream>
 #include <cstring>
 #include <string>

@@ -1,21 +1,50 @@
-found = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    attempts[attemptCount].userId = inputId;
-                    attempts[attemptCount].failCount = 1;
-                    attempts[attemptCount].lockUntil = 0;
-                    attemptCount++;
-                }
-                
-                printColored("❌ Wrong password!", RED);
+#include "../include/common.h"
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <cstring>
+
+using namespace std;
+
+// --- تعریف رنگ‌های موقت برای جلوگیری از خطای کامپایل ---
+const int RED = 1;
+const int GREEN = 2;
+const int YELLOW = 3;
+
+void printColored(const string& text, int color) {
+    // در اینجا می‌توانید بعداً کدهای رنگی کنسول را اضافه کنید
+    cout << text << endl;
+}
+
+void hashPasswordAdvanced(char* password) {
+    // تابع موقت هش برای رفع ارور کدها
+}
+// ----------------------------------------------------
+
+StatusCode loginUser(int inputId, const char* inputPassword, ActiveSession& session) {
+    User users[MAX_USERS];
+    int userCount = 0;
+    
+    if (!loadAllUsers(users, userCount)) {
+        return ERR_NOT_FOUND;
+    }
+
+    for (int i = 0; i < userCount; i++) {
+        if (users[i].id == inputId) {
+            // در حالت واقعی باید هش پسورد چک شود، اینجا ساده‌سازی شده است
+            if (strcmp(users[i].password, inputPassword) == 0) {
+                session.userId = users[i].id;
+                session.role = users[i].role;
+                session.isLoggedIn = true;
+                return SUCCESS;
+            } else {
+                printColored(" Wrong password!", RED);
                 return ERR_WRONG_PASS;
             }
         }
     }
 
-    printColored("❌ User not found!", RED);
+    printColored(" User not found!", RED);
     return ERR_NOT_FOUND;
 }
 
@@ -36,11 +65,11 @@ void createDefaultAdminIfMissing() {
         saveAllUsers(newUsers, 1);
         
         printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
-        printColored("✅ Default admin created successfully!", GREEN);
+        printColored("Default admin created successfully!", GREEN);
         printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
-        cout << "🆔 ID: " << admin.id << endl;
-        cout << "🔑 Password: Admin@2026" << endl;
-        cout << "👤 Name: " << admin.name << endl;
+        cout << "ID: " << admin.id << endl;
+        cout << "Password: Admin@2026" << endl;
+        cout << "Name: " << admin.name << endl;
         printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
         return;
     }
@@ -65,44 +94,15 @@ void createDefaultAdminIfMissing() {
         users[userCount] = admin;
         saveAllUsers(users, userCount + 1);
         
-        printColored("✅ Default admin added to user list!", GREEN);
-        printColored("🆔 ID: 1000 | 🔑 Password: Admin@2026", YELLOW);
+        printColored("Default admin added to user list!", GREEN);
+        printColored("ID: 1000 |  Password: Admin@2026", YELLOW);
     }
 }
 
-int getValidInt(const string& prompt) {
-    string input;
-    int value;
-    while (true) {
-        cout << prompt;
-        getline(cin, input);
-        stringstream ss(input);
-        if (ss >> value) {
-            return value;
-        } else {
-            printColored("❌ Please enter a valid number!", RED);
-        }
-    }
-}
-
-float getValidFloat(const string& prompt) {
-    string input;
-    float value;
-    while (true) {
-        cout << prompt;
-        getline(cin, input);
-        stringstream ss(input);
-        if (ss >> value) {
-            return value;
-        } else {
-            printColored("❌ Please enter a valid float number (e.g., 17.5)!", RED);
-        }
-    }
-}
 
 void logoutUser(ActiveSession& session) {
     if (session.isLoggedIn) {
-        printColored("👋 Goodbye! We look forward to your return.", GREEN);
+        printColored(" Goodbye! We look forward to your return.", GREEN);
         session.isLoggedIn = false;
         session.userId = -1;
         session.role = 'X';

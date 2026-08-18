@@ -1,4 +1,4 @@
-#include "../../include/common.h"
+#include "../include/common.h"
 #include <fstream>
 
 using namespace std;
