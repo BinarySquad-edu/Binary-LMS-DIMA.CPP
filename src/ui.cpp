@@ -100,7 +100,7 @@ int getValidInt(const string& prompt) {
         if (!input.empty()) {
             try { return stoi(input); } catch (...) {}
         }
-        cout << "\n[!] Error: Please enter a valid integer.\n";
+        cout << "\nError: Please enter a valid integer.\n";
     }
 }
 
@@ -113,7 +113,7 @@ float getValidFloat(const string& prompt) {
         if (!input.empty()) {
             try { return stof(input); } catch (...) {}
         }
-        cout << "\n[!] Error: Please enter a valid float number.\n";
+        cout << "\nError: Please enter a valid float number.\n";
     }
 }
 
@@ -174,7 +174,7 @@ void showStudentMenu(ActiveSession& session) {
                          << setw(20) << (grades[i].score >= 0 ? to_string(grades[i].score).substr(0,5) : "Not Graded") << "\n";
                 }
             }
-            if(!hasGrades) cout << " No courses enrolled yet.\n";
+            if(!hasGrades) cout << "No courses enrolled yet.\n";
             
             printDivider('-');
             cout << right << setw(30) << "Total GPA: " << fixed << setprecision(2) << gpa << "\n";
@@ -285,7 +285,7 @@ void showAdminMenu(ActiveSession& session) {
                     if (exists) {
                         displayStatusMessage(ERR_DUPLICATE);
                     } else if (uCount >= MAX_USERS) {
-                        cout << " [!] Error: Maximum user capacity reached.\n";
+                        cout << "Error: Maximum user capacity reached.\n";
                     } else {
                         bool isCancelled;
                         string newPass = getValidString(" Enter password: ", PASSWORD, isCancelled);
@@ -346,7 +346,7 @@ void showAdminMenu(ActiveSession& session) {
                                         users[targetIndex].role = role;
                                         
                                         if (saveAllUsers(users, uCount)) displayStatusMessage(SUCCESS);
-                                        else cout << " [!] Error: Could not save to file.\n";
+                                        else cout << "Error: Could not save to file.\n";
                                     } else displayStatusMessage(ERR_INVALID_INPUT);
                                 }
                             }
@@ -357,7 +357,7 @@ void showAdminMenu(ActiveSession& session) {
             // ۳. حذف کاربر
             else if (userChoice == 3) {
                 cout << " --- Delete User ---\n";
-                int targetId = getValidInt(" Enter User ID to delete: ");
+                int targetId = getValidInt("Enter User ID to delete: ");
                 
                 if (targetId != -1) {
                     // جلوگیری از حذف خود ادمین جاری یا ادمین اصلی

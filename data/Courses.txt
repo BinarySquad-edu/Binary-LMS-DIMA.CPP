@@ -1,4 +1,4 @@
 3
-101 3 برنامه نویسی پیشرفته
-102 4 ساختمان داده
-103 3 پایگاه داده
+101 3 Barnameh Nevisi
+102 4 Sakhteman Dadeh
+103 3 Paygah Dadeh

@@ -61,9 +61,7 @@ StatusCode loginUser(int inputId, const char* inputPassword, ActiveSession& sess
                     }
                 }
 
-                printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", CYAN);
                 printColored("Welcome " + string(users[i].name) + "!", GREEN);
-                printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", CYAN);
                 
                 string roleName;
                 switch(users[i].role) {
@@ -77,7 +75,7 @@ StatusCode loginUser(int inputId, const char* inputPassword, ActiveSession& sess
                 if (users[i].role == 'S') {
                     cout << "GPA: " << fixed << setprecision(2) << users[i].gpa << endl;
                 }
-                printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", CYAN);
+
                 
                 return SUCCESS;
             } else {
@@ -120,7 +118,7 @@ void createDefaultAdminIfMissing() {
     if (!isLoaded || userCount == 0) {
         User admin;
         admin.id = 1000;
-        strcpy(admin.password, "30315220");
+        strcpy(admin.password, "Admin@2026");
         strcpy(admin.name, "System Admin");
         admin.role = 'A';
         admin.gpa = 0.0f;
@@ -128,13 +126,10 @@ void createDefaultAdminIfMissing() {
         User newUsers[1] = {admin};
         saveAllUsers(newUsers, 1);
 
-        printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
         printColored("Default admin created successfully!", GREEN);
-        printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
         cout << "ID: " << admin.id << endl;
         cout << "Password: " << admin.password << endl;
         cout << "Name: " << admin.name << endl;
-        printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
     }
 }
 
