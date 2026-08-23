@@ -3,7 +3,7 @@
 
 using namespace std;
 
-const char *GRADE_FILE = "grades.txt";
+const char *GRADE_FILE = ".../data/grades.txt";
 
 // ذخیره تمام نمرات در فایل متنی (با فاصله)
 bool saveAllGrades(const Grade grades[], int count)

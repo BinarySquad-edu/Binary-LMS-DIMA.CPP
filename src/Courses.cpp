@@ -8,7 +8,7 @@ using namespace std;
 // ذخیره تمام درس‌ها
 bool saveAllCourses(const Course courses[], int count)
 {
-    ofstream outFile("courses.txt", ios::trunc);
+    ofstream outFile(".../data/courses.txt", ios::trunc);
     if (!outFile.is_open())
     {
         return false;
