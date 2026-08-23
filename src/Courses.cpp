@@ -31,7 +31,7 @@ bool saveAllCourses(const Course courses[], int count)
 // لود تمام درس‌ها
 bool loadAllCourses(Course courses[], int &count)
 {
-    ifstream inFile("courses.txt");
+    ifstream inFile(".../data/courses.txt");
     if (!inFile.is_open())
     {
         return false;

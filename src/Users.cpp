@@ -33,7 +33,7 @@ bool saveAllUsers(const User users[], int count)
 // لود تمام کاربران
 bool loadAllUsers(User users[], int &count)
 {
-    ifstream inFile("users.txt");
+    ifstream inFile(".../data/users.txt");
     if (!inFile.is_open())
     {
         return false;
