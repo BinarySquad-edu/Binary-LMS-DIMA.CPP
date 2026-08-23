@@ -116,14 +116,14 @@ found = true;
                     attempts[attemptCount].lockUntil = 0;
                     attemptCount++;
                 }
-                
-                printColored("❌ Wrong password!", RED);
+
+                printColored("Wrong password!", RED);
                 return ERR_WRONG_PASS;
             }
         }
     }
 
-    printColored("❌ User not found!", RED);
+    printColored("User not found!", RED);
     return ERR_NOT_FOUND;
 }
 
@@ -142,13 +142,13 @@ void createDefaultAdminIfMissing() {
 
         User newUsers[1] = {admin};
         saveAllUsers(newUsers, 1);
-        
+
         printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
-        printColored("✅ Default admin created successfully!", GREEN);
+        printColored("Default admin created successfully!", GREEN);
         printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
-        cout << "🆔 ID: " << admin.id << endl;
-        cout << "🔑 Password: Admin@2026" << endl;
-        cout << "👤 Name: " << admin.name << endl;
+        cout << "ID: " << admin.id << endl;
+        cout << "Password: Admin@2026" << endl;
+        cout << "Name: " << admin.name << endl;
         printColored("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", GREEN);
         return;
     }
@@ -172,9 +172,9 @@ void createDefaultAdminIfMissing() {
 
         users[userCount] = admin;
         saveAllUsers(users, userCount + 1);
-        
-        printColored("✅ Default admin added to user list!", GREEN);
-        printColored("🆔 ID: 1000 | 🔑 Password: Admin@2026", YELLOW);
+
+        printColored("Default admin added to user list!", GREEN);
+        printColored("ID: 1000 | Password: Admin@2026", YELLOW);
     }
 }
 
@@ -188,7 +188,7 @@ int getValidInt(const string& prompt) {
         if (ss >> value) {
             return value;
         } else {
-            printColored("❌ Please enter a valid number!", RED);
+            printColored("Please enter a valid number!", RED);
         }
     }
 }
@@ -203,16 +203,15 @@ float getValidFloat(const string& prompt) {
         if (ss >> value) {
             return value;
         } else {
-            printColored("❌ Please enter a valid float number (e.g., 17.5)!", RED);
+            printColored("Please enter a valid float number (e.g., 17.5)!", RED);
         }
     }
 }
 
 void logoutUser(ActiveSession& session) {
     if (session.isLoggedIn) {
-        printColored("👋 Goodbye! We look forward to your return.", GREEN);
+        printColored("Goodbye! We look forward to your return.", GREEN);
         session.isLoggedIn = false;
         session.userId = -1;
         session.role = 'X';
     }
-}
