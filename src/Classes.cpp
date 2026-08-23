@@ -5,7 +5,7 @@ using namespace std;
 
 bool saveAllClasses(const Class classes[], int count)
 {
-    ofstream outFile(".../data/classes.txt", ios::trunc);
+    ofstream outFile(".../data/Classes.txt", ios::trunc);
     if (!outFile.is_open())
     {
         return false;
@@ -28,7 +28,7 @@ bool saveAllClasses(const Class classes[], int count)
 
 bool loadAllClasses(Class classes[], int &count)
 {
-    ifstream inFile(".../data/classes.txt");
+    ifstream inFile(".../data/Classes.txt");
     if (!inFile.is_open())
     {
         return false;
