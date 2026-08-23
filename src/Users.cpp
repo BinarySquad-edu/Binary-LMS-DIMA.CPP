@@ -8,7 +8,7 @@ using namespace std;
 // ذخیره تمام کاربران
 bool saveAllUsers(const User users[], int count)
 {
-    ofstream outFile(".../data/Users.txt", ios::trunc);
+    ofstream outFile("../data/Users.txt", ios::trunc);
     if (!outFile.is_open())
     {
         return false;
@@ -33,7 +33,7 @@ bool saveAllUsers(const User users[], int count)
 // لود تمام کاربران
 bool loadAllUsers(User users[], int &count)
 {
-    ifstream inFile(".../data/Users.txt");
+    ifstream inFile("../data/Users.txt");
     if (!inFile.is_open())
     {
         return false;
