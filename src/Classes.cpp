@@ -28,7 +28,7 @@ bool saveAllClasses(const Class classes[], int count)
 
 bool loadAllClasses(Class classes[], int &count)
 {
-    ifstream inFile("classes.txt");
+    ifstream inFile(".../data/classes.txt");
     if (!inFile.is_open())
     {
         return false;
