@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include "../include/common.h"
+#include "../include/colors.h"
 
 using namespace std;
 
@@ -19,40 +20,41 @@ void clearScreen() {
 }
 
 void pauseScreen() {
-    cout << "\n [ Press any key to continue... ]";
+    cout << YELLOW << "\n [ Press any key to continue... ]" << RESET;
     _getch();
 }
 
 void printDivider(char symbol, int length) {
-    cout << string(length, symbol) << "\n";
+    cout << CYAN << string(length, symbol) << RESET << "\n";
 }
 
 void displayStatusMessage(StatusCode code) {
-    printDivider('*');
+    cout << "\n"; 
+    printDivider('*', 50);
     switch (code) {
         case SUCCESS:
-            cout << "Operation completed successfully.\n";
+            cout << GREEN << BOLD << " [*] Operation completed successfully." << RESET << "\n";
             break;
         case ERR_MAX_UNITS:
-            cout << "Error: Maximum allowed units (18 units) reached.\n";
+            cout << RED << BOLD << " [!] Error: Maximum allowed units (18 units) reached." << RESET << "\n";
             break;
         case ERR_NOT_FOUND:
-            cout << "Error: User or record not found in the system.\n";
+            cout << RED << BOLD << " [!] Error: User or record not found in the system." << RESET << "\n";
             break;
         case ERR_WRONG_PASS:
-            cout << "Error: Incorrect password or user ID.\n";
+            cout << RED << BOLD << " [!] Error: Incorrect password or user ID." << RESET << "\n";
             break;
         case ERR_DUPLICATE:
-            cout << "Error: Duplicate record! (Already registered).\n";
+            cout << RED << BOLD << " [!] Error: Duplicate record! (Already registered)." << RESET << "\n";
             break;
         case ERR_INVALID_INPUT:
-            cout << "Error: Invalid input. Please try again.\n";
+            cout << RED << BOLD << " [!] Error: Invalid input. Please try again." << RESET << "\n";
             break;
         default:
-            cout << "An unknown error occurred.\n";
+            cout << RED << BOLD << " [!] An unknown error occurred." << RESET << "\n";
             break;
     }
-    printDivider('*');
+    printDivider('*', 50);
 }
 
 
@@ -100,7 +102,7 @@ int getValidInt(const string& prompt) {
         if (!input.empty()) {
             try { return stoi(input); } catch (...) {}
         }
-        cout << "\nError: Please enter a valid integer.\n";
+        cout << RED << "\n [!] Error: Please enter a valid integer.\n" << RESET;
     }
 }
 
@@ -113,7 +115,7 @@ float getValidFloat(const string& prompt) {
         if (!input.empty()) {
             try { return stof(input); } catch (...) {}
         }
-        cout << "\nError: Please enter a valid float number.\n";
+        cout << RED << "\n [!] Error: Please enter a valid float number.\n" << RESET;
     }
 }
 
@@ -129,59 +131,187 @@ void showStudentMenu(ActiveSession& session) {
     while (session.isLoggedIn) {
         clearScreen();
         printDivider('=');
-        cout << " Student Dashboard | User ID: " << session.userId << "\n";
+        cout << string(10, ' ') << BOLD << CYAN << "Student Dashboard | " << RESET << "User ID: " << YELLOW << session.userId << RESET << "\n";
         printDivider('=');
-        cout << " [1] View offered courses\n";
-        cout << " [2] Enroll in a course\n";
-        cout << " [3] View transcript and GPA\n";
-        cout << " [4] Logout\n";
+        cout << "  [1] View offered courses\n";
+        cout << "  [2] Enroll in a course (Max 18 Units)\n";
+        cout << "  [3] View my classes (Grades, Classmates, Professor)\n";
+        cout << "  [4] View Top 3 Students\n";
+        cout << "  [5] Logout\n";
         printDivider('-');
 
-        int choice = getValidInt(" Your choice (1 to 4 | ESC to exit): ");
+        int choice = getValidInt(string(YELLOW) + "  Your choice (1 to 5 | ESC to exit): " + string(RESET));
 
-        if (choice == 4 || choice == -1) {
+        if (choice == 5 || choice == -1) {
             session.isLoggedIn = false;
             break;
         }
 
         clearScreen();
         
-        if (choice == 2) {
-            // فاز 2: اخذ درس
-            cout << " --- Course Enrollment ---\n";
+        // --- گزینه ۱: مشاهده لیست کلاس‌های ارائه شده ---
+        if (choice == 1) {
+            cout << BOLD << CYAN << right << setw(38) << "--- Offered Classes ---\n\n" << RESET;
+            
+            Class classes[MAX_CLASSES]; int clCount = 0;
+            Course courses[MAX_COURSES]; int cCount = 0;
+            
+            loadAllClasses(classes, clCount);
+            loadAllCourses(courses, cCount);
+            
+            printDivider('=');
+            cout << YELLOW << "  " << left << setw(10) << "Class ID" << setw(20) << "Course Name" 
+                 << setw(8) << "Units" << setw(10) << "Prof ID" << RESET << "\n";
+            printDivider('-');
+            
+            bool hasClasses = false;
+            for(int i = 0; i < clCount; i++) {
+                hasClasses = true;
+                
+                string courseTitle = "Unknown";
+                int courseUnits = 0;
+                for(int j = 0; j < cCount; j++) {
+                    if(courses[j].courseId == classes[i].courseId) {
+                        courseTitle = courses[j].title;
+                        courseUnits = courses[j].units;
+                        break;
+                    }
+                }
+                
+                cout << "  " << left << setw(10) << classes[i].classId 
+                     << setw(20) << courseTitle 
+                     << GREEN << setw(8) << courseUnits << RESET
+                     << setw(10) << classes[i].profId << "\n";
+            }
+            if(!hasClasses) cout << "  No classes are currently offered.\n";
+            printDivider('=');
+        }
+        
+        // --- گزینه ۲: اخذ درس ---
+        else if (choice == 2) {
+            cout << BOLD << CYAN << right << setw(37) << "--- Course Enrollment ---\n\n" << RESET;
             int classId = getValidInt(" Enter Class ID to enroll: ");
             if (classId != -1) {
                 displayStatusMessage(enrollStudent(session.userId, classId));
             }
         } 
+        
+        // --- گزینه ۳: مشاهده جامع کلاس‌ها (نمره، استاد، همکلاسی‌ها) ---
         else if (choice == 3) {
-            // فاز 2 و 4: مشاهده کارنامه و معدل
-            float gpa = calculateGPA(session.userId);
+            cout << BOLD << CYAN << right << setw(40) << "--- My Enrolled Classes ---\n\n" << RESET;
+            
             Grade grades[MAX_GRADES]; int gCount = 0;
+            Class classes[MAX_CLASSES]; int clCount = 0;
+            Course courses[MAX_COURSES]; int cCount = 0;
+            User users[MAX_USERS]; int uCount = 0;
+            
             loadAllGrades(grades, gCount);
+            loadAllClasses(classes, clCount);
+            loadAllCourses(courses, cCount);
+            loadAllUsers(users, uCount);
+
+            float gpa = calculateGPA(session.userId);
+            bool hasGrades = false;
 
             printDivider('=');
-            cout << setw(38) << "STUDENT TRANSCRIPT\n";
-            printDivider('=');
-            cout << left << setw(20) << "Class ID" << setw(20) << "Score" << "\n";
-            printDivider('-');
-            
-            bool hasGrades = false;
             for(int i = 0; i < gCount; i++) {
                 if(grades[i].studentId == session.userId) {
                     hasGrades = true;
-                    cout << left << setw(20) << grades[i].classId 
-                         << setw(20) << (grades[i].score >= 0 ? to_string(grades[i].score).substr(0,5) : "Not Graded") << "\n";
+                    int currentClassId = grades[i].classId;
+                    float score = grades[i].score;
+                    
+                    // پیدا کردن اطلاعات کلاس و درس
+                    int profId = -1, courseId = -1;
+                    for(int c = 0; c < clCount; c++) {
+                        if(classes[c].classId == currentClassId) {
+                            profId = classes[c].profId;
+                            courseId = classes[c].courseId;
+                            break;
+                        }
+                    }
+                    
+                    string courseName = "Unknown";
+                    int units = 0;
+                    for(int c = 0; c < cCount; c++) {
+                        if(courses[c].courseId == courseId) {
+                            courseName = courses[c].title;
+                            units = courses[c].units;
+                            break;
+                        }
+                    }
+                    
+                    // پیدا کردن نام استاد
+                    string profName = "Unknown";
+                    for(int u = 0; u < uCount; u++) {
+                        if(users[u].id == profId) {
+                            profName = users[u].name;
+                            break;
+                        }
+                    }
+                    
+                    // چاپ اطلاعات درس و استاد
+                    cout << YELLOW << " Class ID: " << RESET << currentClassId 
+                         << YELLOW << " | Course: " << RESET << courseName 
+                         << YELLOW << " | Units: " << RESET << units << "\n";
+                    cout << YELLOW << " Professor: " << RESET << profName 
+                         << YELLOW << " | My Score: " << GREEN << (score >= 0 ? to_string(score).substr(0,5) : "Not Graded") << RESET << "\n";
+                    
+                    // پیدا کردن همکلاسی‌ها
+                    cout << YELLOW << " Classmates: " << RESET;
+                    bool hasClassmate = false;
+                    for(int j = 0; j < gCount; j++) {
+                        if(grades[j].classId == currentClassId && grades[j].studentId != session.userId) {
+                            for(int u = 0; u < uCount; u++) {
+                                if(users[u].id == grades[j].studentId) {
+                                    if (hasClassmate) cout << ", "; 
+                                    cout << users[u].name;
+                                    hasClassmate = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if(!hasClassmate) cout << "None";
+                    cout << "\n";
+                    printDivider('-');
                 }
             }
-            if(!hasGrades) cout << "No courses enrolled yet.\n";
             
-            printDivider('-');
-            cout << right << setw(30) << "Total GPA: " << fixed << setprecision(2) << gpa << "\n";
+            if(!hasGrades) {
+                cout << "  No courses enrolled yet.\n";
+                printDivider('-');
+            }
+            
+            // چاپ معدل کل
+            cout << string(17, ' ') << BOLD << "Total GPA: " << GREEN << fixed << setprecision(2) << gpa << RESET << "\n";
             printDivider('=');
         }
+        
+        // --- گزینه ۴: گزارش ۳ نفر برتر ---
+        else if (choice == 4) {
+            User top3[3];
+            getTopThreeStudents(top3);
+            
+            printDivider('=');
+            cout << BOLD << CYAN << right << setw(32) << "TOP 3 STUDENTS" << RESET << "\n";
+            printDivider('=');
+            
+            cout << YELLOW << "  " << left << setw(6) << "Rank" << setw(12) << "ID" << setw(22) << "Name" << setw(8) << "GPA" << RESET << "\n";
+            printDivider('-');
+            
+            for (int i = 0; i < 3; i++) {
+                if (top3[i].id != -1 && top3[i].gpa > 0) {
+                    cout << "  " << left << setw(6) << (i + 1)
+                         << setw(12) << top3[i].id
+                         << setw(22) << top3[i].name
+                         << GREEN << setw(8) << fixed << setprecision(2) << top3[i].gpa << RESET << "\n";
+                }
+            }
+            printDivider('=');
+        }
+        
         else {
-            cout << " Processing option " << choice << "...\n";
+            displayStatusMessage(ERR_INVALID_INPUT);
         }
         
         pauseScreen();
@@ -192,60 +322,15 @@ void showProfessorMenu(ActiveSession& session) {
     while (session.isLoggedIn) {
         clearScreen();
         printDivider('=');
-        cout << " Professor Panel | User ID: " << session.userId << "\n";
+        cout << string(11, ' ') << BOLD << CYAN << "Professor Panel | " << RESET << "User ID: " << YELLOW << session.userId << RESET << "\n";
         printDivider('=');
-        cout << " [1] View enrolled courses\n";
-        cout << " [2] Submit grade for student\n";
-        cout << " [3] Logout\n";
+        cout << "  [1] View assigned classes\n";
+        cout << "  [2] Manage class grades (View & Edit)\n";
+        cout << "  [3] View Top 3 Students\n";
+        cout << "  [4] Logout\n";
         printDivider('-');
 
-        int choice = getValidInt(" Your choice (1 to 3 | ESC to exit): ");
-
-        if (choice == 3 || choice == -1) {
-            session.isLoggedIn = false;
-            break;
-        }
-
-        clearScreen();
-        if (choice == 2) {
-            // فاز 2: ثبت/ویرایش نمره
-            cout << " --- Submit Grade ---\n";
-            int studentId = getValidInt(" Enter Student ID: ");
-            if (studentId != -1) {
-                int classId = getValidInt(" Enter Class ID: ");
-                if (classId != -1) {
-                    float score = getValidFloat(" Enter Score (0 to 20): ");
-                    if (score != -1.0f && score >= 0 && score <= 20) {
-                        if(updateGradeInFile(studentId, classId, score)) {
-                            displayStatusMessage(SUCCESS);
-                        } else {
-                            displayStatusMessage(ERR_NOT_FOUND);
-                        }
-                    } else if (score != -1.0f) {
-                        displayStatusMessage(ERR_INVALID_INPUT);
-                    }
-                }
-            }
-        } else {
-            cout << " Processing option " << choice << "...\n";
-        }
-        pauseScreen();
-    }
-}
-
-void showAdminMenu(ActiveSession& session) {
-    while (session.isLoggedIn) {
-        clearScreen();
-        printDivider('=');
-        cout << setw(35) << "ADMIN PANEL" << "\n";
-        printDivider('=');
-        cout << " [1] Manage Users (Add / Edit / Delete)\n";
-        cout << " [2] Manage Courses & Classes\n";
-        cout << " [3] View Top 3 Students\n";
-        cout << " [4] Logout\n";
-        printDivider('-');
-
-        int choice = getValidInt(" Your choice (1 to 4 | ESC to exit): ");
+        int choice = getValidInt(string(YELLOW) + "  Your choice (1 to 4 | ESC to exit): " + string(RESET));
 
         if (choice == 4 || choice == -1) {
             session.isLoggedIn = false;
@@ -254,17 +339,187 @@ void showAdminMenu(ActiveSession& session) {
 
         clearScreen();
         
-    
-        // گزینه ۱: مدیریت جامع کاربران (افزودن / ویرایش / حذف)
-
+        // --- گزینه ۱: مشاهده کلاس‌های استاد ---
         if (choice == 1) {
-            cout << " --- User Management ---\n";
-            cout << " [1] Add New User\n";
-            cout << " [2] Edit Existing User\n";
-            cout << " [3] Delete User\n";
+            cout << BOLD << CYAN << right << setw(40) << "--- Your Assigned Classes ---\n\n" << RESET;
+            
+            Class classes[MAX_CLASSES]; int clCount = 0;
+            Course courses[MAX_COURSES]; int cCount = 0;
+            
+            loadAllClasses(classes, clCount);
+            loadAllCourses(courses, cCount);
+            
+            printDivider('=');
+            cout << YELLOW << "  " << left << setw(15) << "Class ID" << setw(15) << "Course ID" 
+                 << setw(25) << "Course Name" << setw(10) << "Capacity" << RESET << "\n";
             printDivider('-');
             
-            int userChoice = getValidInt(" Select an action (1 to 3): ");
+            bool hasClasses = false;
+            for(int i = 0; i < clCount; i++) {
+                if(classes[i].profId == session.userId) { 
+                    hasClasses = true;
+                    string courseTitle = "Unknown";
+                    for(int j = 0; j < cCount; j++) {
+                        if(courses[j].courseId == classes[i].courseId) {
+                            courseTitle = courses[j].title;
+                            break;
+                        }
+                    }
+                    cout << "  " << left << setw(15) << classes[i].classId 
+                         << setw(15) << classes[i].courseId 
+                         << setw(25) << courseTitle 
+                         << GREEN << setw(10) << classes[i].capacity << RESET << "\n";
+                }
+            }
+            if(!hasClasses) cout << "  You have no classes assigned yet.\n";
+            printDivider('=');
+        } 
+        
+        // --- گزینه ۲: مدیریت نمرات و مشاهده دانشجویان هر کلاس ---
+        else if (choice == 2) {
+            cout << BOLD << CYAN << right << setw(38) << "--- Manage Class Grades ---\n\n" << RESET;
+            int classId = getValidInt(" Enter Class ID to manage: ");
+            
+            if (classId != -1) {
+                // بررسی اینکه آیا این کلاس متعلق به این استاد است یا خیر
+                Class classes[MAX_CLASSES]; int clCount = 0;
+                loadAllClasses(classes, clCount);
+                bool isProfClass = false;
+                
+                for (int i = 0; i < clCount; i++) {
+                    if (classes[i].classId == classId && classes[i].profId == session.userId) {
+                        isProfClass = true; 
+                        break;
+                    }
+                }
+
+                if (!isProfClass) {
+                    cout << RED << BOLD << " [!] Error: This class does not exist or is not assigned to you.\n" << RESET;
+                } else {
+                    Grade grades[MAX_GRADES]; int gCount = 0;
+                    User users[MAX_USERS]; int uCount = 0;
+                    loadAllGrades(grades, gCount);
+                    loadAllUsers(users, uCount);
+
+                    printDivider('=');
+                    cout << YELLOW << "  " << left << setw(15) << "Student ID" << setw(25) << "Name" << setw(10) << "Score" << RESET << "\n";
+                    printDivider('-');
+
+                    bool hasStudents = false;
+                    for (int i = 0; i < gCount; i++) {
+                        if (grades[i].classId == classId) {
+                            hasStudents = true;
+                            string studentName = "Unknown";
+                            for (int j = 0; j < uCount; j++) {
+                                if (users[j].id == grades[i].studentId) {
+                                    studentName = users[j].name; 
+                                    break;
+                                }
+                            }
+                            cout << "  " << left << setw(15) << grades[i].studentId
+                                 << setw(25) << studentName
+                                 << GREEN << setw(10) << (grades[i].score >= 0 ? to_string(grades[i].score).substr(0,5) : "Not Graded") << RESET << "\n";
+                        }
+                    }
+                    printDivider('=');
+
+                    if (!hasStudents) {
+                        cout << "  No students enrolled in this class yet.\n";
+                    } else {
+                        cout << "\n";
+                        int studentId = getValidInt(" Enter Student ID to submit/edit grade (or 0 to cancel): ");
+                        if (studentId > 0) {
+                        
+                            bool studentInClass = false;
+                            for (int i = 0; i < gCount; i++) {
+                                if (grades[i].classId == classId && grades[i].studentId == studentId) {
+                                    studentInClass = true; 
+                                    break;
+                                }
+                            }
+                            
+                            if (!studentInClass) {
+                                cout << RED << BOLD << " [!] Error: Student not found in this class.\n" << RESET;
+                            } else {
+                                float score = getValidFloat(" Enter Score (0 to 20): ");
+                                if (score >= 0 && score <= 20) {
+                                    if (updateGradeInFile(studentId, classId, score)) {
+                                        displayStatusMessage(SUCCESS);
+                                    } else {
+                                        displayStatusMessage(ERR_NOT_FOUND);
+                                    }
+                                } else {
+                                    displayStatusMessage(ERR_INVALID_INPUT);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } 
+        
+        // --- گزینه ۳: گزارش ۳ نفر برتر ---
+        else if (choice == 3) {
+            User top3[3];
+            getTopThreeStudents(top3);
+            
+            printDivider('=');
+            cout << BOLD << CYAN << right << setw(32) << "TOP 3 STUDENTS" << RESET << "\n";
+            printDivider('=');
+            
+            cout << YELLOW << "  " << left << setw(6) << "Rank" << setw(12) << "ID" << setw(22) << "Name" << setw(8) << "GPA" << RESET << "\n";
+            printDivider('-');
+            
+            for (int i = 0; i < 3; i++) {
+                if (top3[i].id != -1 && top3[i].gpa > 0) {
+                    cout << "  " << left << setw(6) << (i + 1)
+                         << setw(12) << top3[i].id
+                         << setw(22) << top3[i].name
+                         << GREEN << setw(8) << fixed << setprecision(2) << top3[i].gpa << RESET << "\n";
+                }
+            }
+            printDivider('=');
+        }
+        
+        else {
+            displayStatusMessage(ERR_INVALID_INPUT);
+        }
+        
+        pauseScreen();
+    }
+}
+
+void showAdminMenu(ActiveSession& session) {
+    while (session.isLoggedIn) {
+        clearScreen();
+        printDivider('=');
+        cout << BOLD << CYAN << right << setw(30) << "ADMIN PANEL" << RESET << "\n";
+        printDivider('=');
+        cout << "  [1] Manage Users (Add / Edit / Delete)\n";
+        cout << "  [2] Manage Courses & Classes\n";
+        cout << "  [3] View Top 3 Students\n";
+        cout << "  [4] View All Students & GPAs\n";
+        cout << "  [5] Logout\n";
+        printDivider('-');
+
+        int choice = getValidInt(string(YELLOW) + "  Your choice (1 to 5 | ESC to exit): " + string(RESET));
+
+        if (choice == 5 || choice == -1) {
+            session.isLoggedIn = false;
+            break;
+        }
+
+        clearScreen();
+        
+        // --- گزینه ۱: مدیریت جامع کاربران ---
+        if (choice == 1) {
+            cout << BOLD << CYAN << right << setw(36) << "--- User Management ---\n" << RESET;
+            cout << "  [1] Add New User\n";
+            cout << "  [2] Edit Existing User\n";
+            cout << "  [3] Delete User\n";
+            printDivider('-');
+            
+            int userChoice = getValidInt(string(YELLOW) + "  Select an action (1 to 3): " + string(RESET));
             clearScreen();
 
             User users[MAX_USERS];
@@ -273,7 +528,7 @@ void showAdminMenu(ActiveSession& session) {
 
             // ۱. افزودن کاربر جدید
             if (userChoice == 1) {
-                cout << " --- Add New User ---\n";
+                cout << BOLD << CYAN << right << setw(35) << "--- Add New User ---\n\n" << RESET;
                 int newId = getValidInt(" Enter new user ID: ");
                 
                 if (newId != -1) {
@@ -285,7 +540,7 @@ void showAdminMenu(ActiveSession& session) {
                     if (exists) {
                         displayStatusMessage(ERR_DUPLICATE);
                     } else if (uCount >= MAX_USERS) {
-                        cout << "Error: Maximum user capacity reached.\n";
+                        cout << RED << BOLD << " [!] Error: Maximum user capacity reached.\n" << RESET;
                     } else {
                         bool isCancelled;
                         string newPass = getValidString(" Enter password: ", PASSWORD, isCancelled);
@@ -303,7 +558,7 @@ void showAdminMenu(ActiveSession& session) {
                                         users[uCount].gpa = 0.0f;
                                         
                                         if (saveAllUsers(users, uCount + 1)) displayStatusMessage(SUCCESS);
-                                        else cout << " [!] Error: Could not save to file.\n";
+                                        else cout << RED << BOLD << " [!] Error: Could not save to file.\n" << RESET;
                                     } else displayStatusMessage(ERR_INVALID_INPUT);
                                 }
                             }
@@ -313,7 +568,7 @@ void showAdminMenu(ActiveSession& session) {
             }
             // ۲. ویرایش کاربر موجود
             else if (userChoice == 2) {
-                cout << " --- Edit User ---\n";
+                cout << BOLD << CYAN << right << setw(33) << "--- Edit User ---\n\n" << RESET;
                 int targetId = getValidInt(" Enter User ID to edit: ");
                 
                 if (targetId != -1) {
@@ -328,8 +583,8 @@ void showAdminMenu(ActiveSession& session) {
                     if (targetIndex == -1) {
                         displayStatusMessage(ERR_NOT_FOUND);
                     } else {
-                        cout << " Current info: Name: " << users[targetIndex].name 
-                             << " | Role: " << users[targetIndex].role << "\n";
+                        cout << "\n Current info: Name: " << GREEN << users[targetIndex].name << RESET 
+                             << " | Role: " << GREEN << users[targetIndex].role << RESET << "\n";
                         printDivider('-');
                         
                         bool isCancelled;
@@ -346,7 +601,7 @@ void showAdminMenu(ActiveSession& session) {
                                         users[targetIndex].role = role;
                                         
                                         if (saveAllUsers(users, uCount)) displayStatusMessage(SUCCESS);
-                                        else cout << "Error: Could not save to file.\n";
+                                        else cout << RED << BOLD << " [!] Error: Could not save to file.\n" << RESET;
                                     } else displayStatusMessage(ERR_INVALID_INPUT);
                                 }
                             }
@@ -356,13 +611,12 @@ void showAdminMenu(ActiveSession& session) {
             }
             // ۳. حذف کاربر
             else if (userChoice == 3) {
-                cout << " --- Delete User ---\n";
-                int targetId = getValidInt("Enter User ID to delete: ");
+                cout << BOLD << CYAN << right << setw(34) << "--- Delete User ---\n\n" << RESET;
+                int targetId = getValidInt(" Enter User ID to delete: ");
                 
                 if (targetId != -1) {
-                    // جلوگیری از حذف خود ادمین جاری یا ادمین اصلی
                     if (targetId == session.userId) {
-                        cout << " [!] Error: You cannot delete your own logged-in account!\n";
+                        cout << RED << BOLD << " [!] Error: You cannot delete your own logged-in account!\n" << RESET;
                     } else {
                         int targetIndex = -1;
                         for (int i = 0; i < uCount; i++) {
@@ -378,12 +632,12 @@ void showAdminMenu(ActiveSession& session) {
                             for (int i = targetIndex; i < uCount - 1; i++) {
                                 users[i] = users[i + 1];
                             }
-                            uCount--; // کاهش تعداد کل کاربران
+                            uCount--;
                             
                             if (saveAllUsers(users, uCount)) {
                                 displayStatusMessage(SUCCESS);
                             } else {
-                                cout << " [!] Error: Could not save to file.\n";
+                                cout << RED << BOLD << " [!] Error: Could not save to file.\n" << RESET;
                             }
                         }
                     }
@@ -394,88 +648,224 @@ void showAdminMenu(ActiveSession& session) {
             }
         } 
         
-
-        // گزینه ۲: مدیریت درس‌ها و کلاس‌ها
-        
+        // --- گزینه ۲: مدیریت درس‌ها و کلاس‌ها ---
         else if (choice == 2) {
-            cout << " --- Manage Courses & Classes ---\n";
-            cout << " [1] Add New Course\n";
-            cout << " [2] Add New Class\n";
-            int subChoice = getValidInt(" Your choice (1 or 2): ");
+            cout << BOLD << CYAN << right << setw(41) << "--- Manage Courses & Classes ---\n" << RESET;
+            cout << "  [1] Course Management (Add / Edit / Delete)\n";
+            cout << "  [2] Class Management (Add / Edit / Delete)\n";
+            int subChoice = getValidInt(string(YELLOW) + "  Your choice (1 or 2): " + string(RESET));
+            cout << "\n";
             
+            // --- مدیریت دروس ---
             if (subChoice == 1) {
-                int courseId = getValidInt(" Enter new Course ID: ");
-                if (courseId != -1) {
-                    Course courses[MAX_COURSES]; int cCount = 0;
-                    loadAllCourses(courses, cCount);
-                    
-                    bool exists = false;
-                    for(int i = 0; i < cCount; i++) {
-                        if(courses[i].courseId == courseId) { exists = true; break; }
+                cout << BOLD << CYAN << right << setw(36) << "--- Course Management ---\n" << RESET;
+                cout << "  [1] Add New Course\n";
+                cout << "  [2] Edit Existing Course\n";
+                cout << "  [3] Delete Course\n";
+                int action = getValidInt(string(YELLOW) + "  Select an action (1 to 3): " + string(RESET));
+                
+                Course courses[MAX_COURSES]; int cCount = 0;
+                loadAllCourses(courses, cCount);
+                
+                if (action == 1) { 
+                    int courseId = getValidInt(" Enter new Course ID: ");
+                    if (courseId != -1) {
+                        bool exists = false;
+                        for(int i = 0; i < cCount; i++) {
+                            if(courses[i].courseId == courseId) { exists = true; break; }
+                        }
+                        if (exists) displayStatusMessage(ERR_DUPLICATE);
+                        else if (cCount >= MAX_COURSES) cout << RED << BOLD << " [!] Error: Maximum courses reached.\n" << RESET;
+                        else {
+                            int units = getValidInt(" Enter course units (e.g., 3): ");
+                            if (units > 0 && units <= 4) {
+                                bool isCancelled;
+                                string title = getValidString(" Enter course title (No spaces): ", TEXT_NO_SPACE, isCancelled);
+                                if (!isCancelled) {
+                                    courses[cCount].courseId = courseId;
+                                    courses[cCount].units = units;
+                                    strcpy(courses[cCount].title, title.c_str());
+                                    if(saveAllCourses(courses, cCount + 1)) displayStatusMessage(SUCCESS);
+                                }
+                            } else displayStatusMessage(ERR_INVALID_INPUT);
+                        }
                     }
-                    
-                    if (exists) displayStatusMessage(ERR_DUPLICATE);
-                    else {
-                        int units = getValidInt(" Enter course units (e.g., 3): ");
-                        if (units > 0 && units <= 4) {
-                            bool isCancelled;
-                            string title = getValidString(" Enter course title (No spaces): ", TEXT_NO_SPACE, isCancelled);
-                            if (!isCancelled) {
-                                courses[cCount].courseId = courseId;
-                                courses[cCount].units = units;
-                                strcpy(courses[cCount].title, title.c_str());
-                                if(saveAllCourses(courses, cCount + 1)) displayStatusMessage(SUCCESS);
+                } else if (action == 2) { 
+                    int courseId = getValidInt(" Enter Course ID to edit: ");
+                    if (courseId != -1) {
+                        int index = -1;
+                        for (int i = 0; i < cCount; i++) {
+                            if (courses[i].courseId == courseId) { index = i; break; }
+                        }
+                        if (index == -1) displayStatusMessage(ERR_NOT_FOUND);
+                        else {
+                            cout << "\n Current info: Title: " << GREEN << courses[index].title << RESET 
+                                 << " | Units: " << GREEN << courses[index].units << RESET << "\n";
+                            printDivider('-');
+                            
+                            int units = getValidInt(" Enter new course units (1 to 4): ");
+                            if (units > 0 && units <= 4) {
+                                bool isCancelled;
+                                string title = getValidString(" Enter new course title (No spaces): ", TEXT_NO_SPACE, isCancelled);
+                                if (!isCancelled) {
+                                    courses[index].units = units;
+                                    strcpy(courses[index].title, title.c_str());
+                                    if(saveAllCourses(courses, cCount)) displayStatusMessage(SUCCESS);
+                                }
+                            } else displayStatusMessage(ERR_INVALID_INPUT);
+                        }
+                    }
+                } else if (action == 3) { 
+                    int courseId = getValidInt(" Enter Course ID to delete: ");
+                    if (courseId != -1) {
+                        int index = -1;
+                        for (int i = 0; i < cCount; i++) {
+                            if (courses[i].courseId == courseId) { index = i; break; }
+                        }
+                        if (index == -1) displayStatusMessage(ERR_NOT_FOUND);
+                        else {
+                            for (int i = index; i < cCount - 1; i++) {
+                                courses[i] = courses[i + 1];
                             }
-                        } else displayStatusMessage(ERR_INVALID_INPUT);
+                            cCount--;
+                            if (saveAllCourses(courses, cCount)) displayStatusMessage(SUCCESS);
+                        }
                     }
-                }
+                } else displayStatusMessage(ERR_INVALID_INPUT);
             } 
+            // --- مدیریت کلاس‌ها ---
             else if (subChoice == 2) {
-                int classId = generateClassId(); 
-                cout << " [*] Generated Class ID: " << classId << "\n";
+                cout << BOLD << CYAN << right << setw(35) << "--- Class Management ---\n" << RESET;
+                cout << "  [1] Add New Class\n";
+                cout << "  [2] Edit Existing Class\n";
+                cout << "  [3] Delete Class\n";
+                int action = getValidInt(string(YELLOW) + "  Select an action (1 to 3): " + string(RESET));
                 
-                int courseId = getValidInt(" Enter Course ID for this class: ");
-                int profId = getValidInt(" Enter Professor ID: ");
-                int capacity = getValidInt(" Enter class capacity (e.g., 30): ");
-                
-                if (courseId != -1 && profId != -1 && capacity > 0) {
-                    Class classes[MAX_CLASSES]; int clCount = 0;
-                    loadAllClasses(classes, clCount);
+                Class classes[MAX_CLASSES]; int clCount = 0;
+                loadAllClasses(classes, clCount);
+
+                if (action == 1) { 
+                    int classId = generateClassId(); 
+                    cout << GREEN << BOLD << " [*] Generated Class ID: " << classId << "\n" << RESET;
                     
-                    classes[clCount].classId = classId;
-                    classes[clCount].courseId = courseId;
-                    classes[clCount].profId = profId;
-                    classes[clCount].capacity = capacity;
+                    int courseId = getValidInt(" Enter Course ID for this class: ");
+                    int profId = getValidInt(" Enter Professor ID: ");
+                    int capacity = getValidInt(" Enter class capacity (e.g., 30): ");
                     
-                    if(saveAllClasses(classes, clCount + 1)) displayStatusMessage(SUCCESS);
+                    if (courseId != -1 && profId != -1 && capacity > 0) {
+                        if (clCount >= MAX_CLASSES) cout << RED << BOLD << " [!] Error: Maximum classes reached.\n" << RESET;
+                        else {
+                            classes[clCount].classId = classId;
+                            classes[clCount].courseId = courseId;
+                            classes[clCount].profId = profId;
+                            classes[clCount].capacity = capacity;
+                            if(saveAllClasses(classes, clCount + 1)) displayStatusMessage(SUCCESS);
+                        }
+                    } else displayStatusMessage(ERR_INVALID_INPUT);
+                } else if (action == 2) { 
+                    int classId = getValidInt(" Enter Class ID to edit: ");
+                    if (classId != -1) {
+                        int index = -1;
+                        for (int i = 0; i < clCount; i++) {
+                            if (classes[i].classId == classId) { index = i; break; }
+                        }
+                        if (index == -1) displayStatusMessage(ERR_NOT_FOUND);
+                        else {
+                            cout << "\n Current info: Course ID: " << GREEN << classes[index].courseId << RESET 
+                                 << " | Prof ID: " << GREEN << classes[index].profId << RESET 
+                                 << " | Capacity: " << GREEN << classes[index].capacity << RESET << "\n";
+                            printDivider('-');
+                            
+                            int courseId = getValidInt(" Enter new Course ID: ");
+                            int profId = getValidInt(" Enter new Professor ID: ");
+                            int capacity = getValidInt(" Enter new capacity: ");
+                            
+                            if (courseId != -1 && profId != -1 && capacity > 0) {
+                                classes[index].courseId = courseId;
+                                classes[index].profId = profId;
+                                classes[index].capacity = capacity;
+                                if(saveAllClasses(classes, clCount)) displayStatusMessage(SUCCESS);
+                            } else displayStatusMessage(ERR_INVALID_INPUT);
+                        }
+                    }
+                } else if (action == 3) { 
+                    int classId = getValidInt(" Enter Class ID to delete: ");
+                    if (classId != -1) {
+                        int index = -1;
+                        for (int i = 0; i < clCount; i++) {
+                            if (classes[i].classId == classId) { index = i; break; }
+                        }
+                        if (index == -1) displayStatusMessage(ERR_NOT_FOUND);
+                        else {
+                            for (int i = index; i < clCount - 1; i++) {
+                                classes[i] = classes[i + 1];
+                            }
+                            clCount--;
+                            if (saveAllClasses(classes, clCount)) displayStatusMessage(SUCCESS);
+                        }
+                    }
                 } else displayStatusMessage(ERR_INVALID_INPUT);
             } else {
                 displayStatusMessage(ERR_INVALID_INPUT);
             }
         }
         
-
-        // گزینه ۳: گزارش ۳ نفر برتر
-
+        // --- گزینه ۳: گزارش ۳ نفر برتر ---
         else if (choice == 3) {
             User top3[3];
             getTopThreeStudents(top3);
             
             printDivider('=');
-            cout << setw(38) << "TOP 3 STUDENTS\n";
+            cout << BOLD << CYAN << right << setw(32) << "TOP 3 STUDENTS" << RESET << "\n";
             printDivider('=');
-            cout << left << setw(10) << "Rank" << setw(15) << "ID" << setw(25) << "Name" << setw(10) << "GPA" << "\n";
+            
+            cout << YELLOW << "  " << left << setw(6) << "Rank" << setw(12) << "ID" << setw(22) << "Name" << setw(8) << "GPA" << RESET << "\n";
             printDivider('-');
             
             for (int i = 0; i < 3; i++) {
                 if (top3[i].id != -1 && top3[i].gpa > 0) {
-                    cout << left << setw(10) << (i + 1)
-                         << setw(15) << top3[i].id
-                         << setw(25) << top3[i].name
-                         << setw(10) << fixed << setprecision(2) << top3[i].gpa << "\n";
+                    cout << "  " << left << setw(6) << (i + 1)
+                         << setw(12) << top3[i].id
+                         << setw(22) << top3[i].name
+                         << GREEN << setw(8) << fixed << setprecision(2) << top3[i].gpa << RESET << "\n";
                 }
             }
             printDivider('=');
+        }
+
+        // --- گزینه ۴: مشاهده تمامی دانشجویان و معدل آن‌ها ---
+        else if (choice == 4) {
+            cout << BOLD << CYAN << right << setw(39) << "--- All Students & GPAs ---\n\n" << RESET;
+            
+            User users[MAX_USERS];
+            int uCount = 0;
+            loadAllUsers(users, uCount);
+            
+            printDivider('=');
+            cout << YELLOW << "  " << left << setw(15) << "Student ID" << setw(25) << "Name" << setw(10) << "GPA" << RESET << "\n";
+            printDivider('-');
+            
+            bool hasStudents = false;
+            for (int i = 0; i < uCount; i++) {
+                if (users[i].role == 'S' || users[i].role == 's') {
+                    hasStudents = true;
+                    // محاسبه زنده و دقیق معدل دانشجو از طریق فایل نمرات
+                    float currentGPA = calculateGPA(users[i].id);
+                    
+                    cout << "  " << left << setw(15) << users[i].id
+                         << setw(25) << users[i].name
+                         << GREEN << setw(10) << fixed << setprecision(2) << currentGPA << RESET << "\n";
+                }
+            }
+            
+            if (!hasStudents) {
+                cout << "  No students registered in the system.\n";
+            }
+            printDivider('=');
+        }
+        
+        else {
+            displayStatusMessage(ERR_INVALID_INPUT);
         }
         
         pauseScreen();
@@ -489,39 +879,37 @@ void showMainMenu(ActiveSession& session) {
     while (true) {
         clearScreen();
         printDivider('=');
-        cout << setw(38) << "Binary LMS System" << "\n";
+        cout << BOLD << MAGENTA << right << setw(33) << "Binary LMS System" << RESET << "\n";
         printDivider('=');
-        cout << " [1] Sign In\n";
-        cout << " [2] Exit Program\n";
+        cout << "  [1] Sign In\n";
+        cout << "  [2] Exit Program\n";
         printDivider('-');
 
-        int choice = getValidInt(" Please select an option (1 or 2): ");
+        int choice = getValidInt(string(YELLOW) + "  Please select an option (1 or 2): " + string(RESET));
 
         if (choice == 2 || choice == -1) {
             clearScreen();
-            cout << "\n Exiting Binary LMS. Goodbye!\n\n";
+            cout << GREEN << BOLD << "\n Exiting Binary LMS. Goodbye!\n\n" << RESET;
             break;
         }
 
         if (choice == 1) {
             clearScreen();
             printDivider('=');
-            cout << setw(35) << "LOGIN SCREEN" << "\n";
+            cout << BOLD << CYAN << right << setw(31) << "LOGIN SCREEN" << RESET << "\n";
             printDivider('=');
-            cout << " [ Guide: Press ESC to cancel ]\n\n";
+            cout << YELLOW << "  [ Guide: Press ESC to cancel ]\n\n" << RESET;
 
-            int userId = getValidInt(" User ID: ");
+            int userId = getValidInt("  User ID: ");
             if (userId == -1) continue;
 
             bool isCancelled;
-            string passStr = getValidString(" Password: ", PASSWORD, isCancelled);
+            string passStr = getValidString("  Password: ", PASSWORD, isCancelled);
             if (isCancelled) continue;
 
-            // فاز 1: جایگزینی کدهای آزمایشی با تابع اصلی لاگین امنیت
             StatusCode loginStatus = loginUser(userId, passStr.c_str(), session);
 
             if (loginStatus == SUCCESS && session.isLoggedIn) {
-                displayStatusMessage(SUCCESS);
                 pauseScreen();
                 
                 if (session.role == 'A') showAdminMenu(session);
@@ -537,7 +925,6 @@ void showMainMenu(ActiveSession& session) {
 }
 
 void startApplication() {
-    // فاز 3: بارگذاری تمام داده‌ها پیش از اجرای برنامه
     User users[MAX_USERS]; int uCount = 0;
     Course courses[MAX_COURSES]; int cCount = 0;
     Class classes[MAX_CLASSES]; int clCount = 0;
@@ -548,7 +935,6 @@ void startApplication() {
     loadAllClasses(classes, clCount);
     loadAllGrades(grades, gCount);
 
-    // فاز 1: ایجاد ادمین پیش‌فرض در صورت عدم وجود
     createDefaultAdminIfMissing();
 
     ActiveSession currentSession = {0, ' ', false};
