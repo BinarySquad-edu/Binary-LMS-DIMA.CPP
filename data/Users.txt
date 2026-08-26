@@ -1,6 +1,2 @@
-5
-1 @30315220 A 0 Dimadima
-2 404152 P 0 Iliya Varmaziar
-3 404120 S 18.99 Morteza Kalateh
-4 404031 P 0 AhooTorkaman
-5 404030 S 19 DinaPilehvar
+1
+30315220 @30315220 A 0 Dimadima
